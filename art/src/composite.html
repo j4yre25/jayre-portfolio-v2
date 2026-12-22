@@ -1,0 +1,17 @@
+<!doctype html><body style="margin:0;background:transparent"><canvas id="c" width="420" height="420"></canvas><script>
+const theme = location.hash.slice(1), S = 420, ctx = c.getContext('2d');
+const load = (s) => new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.src = s; });
+Promise.all([load('suit_' + theme + '.png'), load('profile.png')]).then(([suit, face]) => {
+  ctx.drawImage(suit, 0, 0, S, S);
+  const k = 0.7, s = Math.min(face.width, face.height);
+  ctx.save(); ctx.beginPath(); ctx.ellipse(0.5*S, 0.39*S, 0.185*S, 0.25*S, 0, 0, 7); ctx.clip();
+  ctx.drawImage(face, (face.width-s)/2, (face.height-s)/2, s, s, (0.5-0.505*k)*S, (0.4-0.375*k)*S, k*S, k*S);
+  ctx.restore();
+  const d = ctx.getImageData(0, 0, S, S); // knock out the white photo background
+  for (let i = 0; i < d.data.length; i += 4) {
+    const [r, g, b] = [d.data[i], d.data[i+1], d.data[i+2]];
+    if (Math.min(r, g, b) > 235 && Math.max(r, g, b) - Math.min(r, g, b) < 18) d.data[i+3] = 0;
+  }
+  ctx.putImageData(d, 0, 0);
+});
+</script></body>
